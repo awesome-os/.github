@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-label="B8G Holonomic Geodecide Engine Logo">
+  <defs>
+    <linearGradient id="bg-slab" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="100%" stop-color="#0D1424" />
+    </linearGradient>
+
+    <linearGradient id="cyan-beam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+
+    <linearGradient id="amber-decide" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FDE047" />
+    </linearGradient>
+
+    <linearGradient id="holonomy-fill" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.04" />
+    </linearGradient>
+
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  
+  <rect x="2" y="2" width="796" height="296" rx="18" fill="url(#bg-slab)" stroke="#1E293B" stroke-width="2" />
+
+  
+  <g stroke="#1E293B" stroke-width="1">
+    <line x1="28" y1="24" x2="44" y2="24" />
+    <line x1="28" y1="24" x2="28" y2="40" />
+    <line x1="772" y1="24" x2="756" y2="24" />
+    <line x1="772" y1="24" x2="772" y2="40" />
+    <line x1="28" y1="276" x2="44" y2="276" />
+    <line x1="28" y1="276" x2="28" y2="260" />
+    <line x1="772" y1="276" x2="756" y2="276" />
+    <line x1="772" y1="276" x2="772" y2="260" />
+  </g>
+
+  
+  <g transform="translate(156, 150)">
+    
+    <circle cx="0" cy="0" r="112" fill="none" stroke="#1E293B" stroke-width="1.25" stroke-dasharray="3 7" />
+    <g stroke="#334155" stroke-width="1.5">
+      <line x1="0" y1="-118" x2="0" y2="-106" />
+      <line x1="118" y1="0" x2="106" y2="0" />
+      <line x1="0" y1="118" x2="0" y2="106" />
+      <line x1="-118" y1="0" x2="-106" y2="0" />
+    </g>
+
+    
+    <g fill="none" stroke="#1E3A5F" stroke-width="1.25" opacity="0.75">
+      <ellipse cx="0" cy="0" rx="94" ry="32" transform="rotate(-18)" />
+      <ellipse cx="0" cy="0" rx="94" ry="32" transform="rotate(42)" />
+      <ellipse cx="0" cy="0" rx="94" ry="32" transform="rotate(102)" />
+      <ellipse cx="0" cy="0" rx="34" ry="94" />
+    </g>
+
+    
+    <circle cx="0" cy="0" r="94" fill="none" stroke="#475569" stroke-width="1.75" />
+
+    
+    <path d="M 0 0
+             C 44 -30, 44 -86, 0 -86
+             C -44 -86, -44 -30, 0 0
+             C 44 30, 44 86, 0 86
+             C -44 86, -44 30, 0 0 Z" fill="none" stroke="#38BDF8" stroke-width="1.75" stroke-dasharray="4 3" opacity="0.65" />
+
+    
+    <path d="M 0 -94
+             C -38 -72, -60 -26, -62 18
+             C -26 38, 26 38, 62 18
+             C 60 -26, 38 -72, 0 -94 Z" fill="url(#holonomy-fill)" stroke="url(#cyan-beam)" stroke-width="2.75" filter="url(#glow)" />
+
+    
+    <line x1="0" y1="0" x2="46" y2="-46" stroke="url(#amber-decide)" stroke-width="2.75" stroke-linecap="round" />
+    <polygon points="52,-52 38,-48 48,-38" fill="#FDE047" />
+
+    
+    <circle cx="0" cy="-94" r="4.5" fill="#070B14" stroke="#38BDF8" stroke-width="2.5" />
+    <circle cx="-62" cy="18" r="4.5" fill="#070B14" stroke="#38BDF8" stroke-width="2.5" />
+    <circle cx="62" cy="18" r="4.5" fill="#070B14" stroke="#38BDF8" stroke-width="2.5" />
+    <circle cx="0" cy="0" r="4.5" fill="#F59E0B" />
+  </g>
+
+  
+  
+  <g fill="none" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter">
+    
+    <path d="M 314 82 H 348 A 21 21 0 0 1 348 124 H 314 V 82
+             M 314 124 H 352 A 22 22 0 0 1 352 168 H 314 V 124" stroke="#F8FAFC" />
+
+    
+    <g stroke="url(#cyan-beam)" filter="url(#glow)">
+      <rect x="401" y="82" width="44" height="42" rx="21" />
+      <rect x="398" y="124" width="50" height="44" rx="22" />
+    </g>
+    <circle cx="423" cy="124" r="3.5" fill="#FDE047" stroke="none" />
+
+    
+    <path d="M 536 97
+             A 29 29 0 0 0 480 111
+             L 480 139
+             A 29 29 0 0 0 538 139
+             L 538 126
+             H 510" stroke="#F8FAFC" stroke-linecap="square" />
+  </g>
+
+  
+  <g transform="translate(566, 86)">
+    <rect x="0" y="0" width="114" height="24" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2" opacity="0.9" />
+    <text x="57" y="16" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, &#39;JetBrains Mono&#39;, &#39;Cascadia Code&#39;, monospace" font-size="11" font-weight="700" letter-spacing="1.5">SO(3) KERNEL</text>
+  </g>
+
+  
+  <text x="310" y="208" fill="#E2E8F0" font-family="ui-monospace, &#39;JetBrains Mono&#39;, &#39;Cascadia Code&#39;, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="3.2">HOLONOMIC GEODECIDE ENGINE</text>
+
+  
+  <line x1="310" y1="226" x2="744" y2="226" stroke="#1E293B" stroke-width="1.5" />
+  <circle cx="310" cy="226" r="2.5" fill="#38BDF8" />
+  <circle cx="512" cy="226" r="2.5" fill="#F59E0B" />
+
+  <text x="310" y="248" fill="#64748B" font-family="ui-monospace, &#39;JetBrains Mono&#39;, &#39;Cascadia Code&#39;, Consolas, monospace" font-size="11.5" letter-spacing="1.8">Δθ = ∬ K dA  //  PARALLEL TRANSPORT  //  ZERO-DRIFT</text>
+</svg>
