@@ -1,0 +1,110 @@
+name: Capability SemVer-Triplet Release
+
+on:
+  workflow_call:
+    inputs:
+      repo_slug:
+        description: "Target GitHub repository slug (owner/repo); defaults to current github.repository"
+        required: false
+        type: string
+        default: ""
+      extra_assets:
+        description: "Optional space-separated extra release asset file paths or globs to attach to the GitHub Release"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  triplet-release:
+    name: Pack SemVer-Triplet & Publish Verified Release
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout capability repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout awesome-os/buildchain
+        uses: actions/checkout@v4
+        with:
+          repository: awesome-os/buildchain
+          path: .buildchain
+
+      - name: Setup Node.js 24 (Native TS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Compute SemVer-Triplet (0.0.0-t<abi8>.<sig8>.<impl8>.0) & Pack OCI Layers
+        id: prebuilt
+        shell: bash
+        run: |
+          if [ -f "scripts/build-prebuilt.mts" ]; then
+            OUT=$(node scripts/build-prebuilt.mts --pack)
+          else
+            OUT=$(node .buildchain/buildchain/toolchain/cli.mts prebuilt --pack)
+          fi
+          echo "$OUT"
+          TAG=$(node -e "console.log(JSON.parse(process.argv[1]).tag)" "$OUT")
+          VER=$(node -e "console.log(JSON.parse(process.argv[1]).version)" "$OUT")
+          SHA=$(node -e "console.log(JSON.parse(process.argv[1]).sha256)" "$OUT")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Capability Tests
+        run: npm test
+
+      - name: Auto-Commit SemVer-Triplet Manifest Sync
+        shell: bash
+        run: |
+          git config user.name "awesome-os-bot"
+          git config user.email "bot@awesome-os.dev"
+          FILES=()
+          for f in package.json manifest.json prebuilt/manifest; do
+            if [ -f "$f" ]; then
+              FILES+=("$f")
+            fi
+          done
+          if [ "${#FILES[@]}" -gt 0 ] && ! git diff --quiet -- "${FILES[@]}"; then
+            git add "${FILES[@]}"
+            git commit -m "chore(manifest): sync SemVer-Triplet ${{ steps.prebuilt.outputs.version }} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish Verified GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_SLUG: ${{ inputs.repo_slug || github.repository }}
+          EXTRA_ASSETS: ${{ inputs.extra_assets }}
+        shell: bash
+        run: |
+          TAG="${{ steps.prebuilt.outputs.tag }}"
+          VER="${{ steps.prebuilt.outputs.version }}"
+          SHA="${{ steps.prebuilt.outputs.sha256 }}"
+          ASSETS=()
+          for candidate in prebuilt/manifest dist/oci-image-manifest.json dist/SHA256SUMS.txt dist/*.oci.json; do
+            if [ -e "$candidate" ]; then
+              ASSETS+=("$candidate")
+            fi
+          done
+          if [ -n "$EXTRA_ASSETS" ]; then
+            for extra in $EXTRA_ASSETS; do
+              if [ -e "$extra" ]; then
+                ASSETS+=("$extra")
+              fi
+            done
+          fi
+          if gh release view "$TAG" --repo "$REPO_SLUG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$REPO_SLUG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" \
+              --repo "$REPO_SLUG" \
+              "${ASSETS[@]}" \
+              --title "$REPO_SLUG $TAG" \
+              --notes "Verified Awesome-OS Native Capability SemVer-Triplet OCI-CAS release (\`$VER\`, SHA-256 \`$SHA\`)."
+          fi

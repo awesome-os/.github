@@ -1,54 +1,74 @@
 <!-- DOC-STATIC-CORPUS -->
 
-# AwesomeOs & Sectium
+# Awesome-OS
 
-> **A sovereign, container-native operating system & zero-bloat display stack — booting in `< 0.5 s` directly into a `20.7 KB` zero-libc `/dev/fb0` Sectium Multi-Shell Greeter, powered by `BlastTriplet` SemVer (`0.0.0-<inc>+<abi12>.<ast12>.<src12>`), `awesome-oci`, and an 18-scheme unified import specifier protocol.**
+> **Sovereign Native Capabilities & Zero-Bloat OS Stack — deterministic `SemVer-Triplet` (`0.0.0-t<abi8>.<sig8>.<impl8>.0`), content-addressed `OCI-CAS` layers, and multi-arch `-O3` + legacy + embedded execution tiers.**
 
 [![Portal](https://img.shields.io/badge/Portal-awesome--os.github.io-0EA5E9?style=for-the-badge)](https://awesome-os.github.io/)
-[![Win-Omarchy](https://img.shields.io/badge/Windows_11-Win--Omarchy_523KB-38BDF8?style=for-the-badge)](https://github.com/awesome-os/win-omarchy/releases/latest)
+[![Buildchain](https://img.shields.io/badge/Buildchain-awesome--os%2Fbuildchain-2563EB?style=for-the-badge)](https://github.com/awesome-os/buildchain)
+[![OCI-CAS](https://img.shields.io/badge/OCI--CAS-awesome--os%2Fawesome--oci-0D9488?style=for-the-badge)](https://github.com/awesome-os/awesome-oci)
 [![Stealify Runtime & Lang](https://img.shields.io/badge/Runtime_%26_Lang-github.com%2Fstealify-7C3AED?style=for-the-badge)](https://github.com/stealify)
-[![DockerImages Factory](https://img.shields.io/badge/OCI_Containers-github.com%2Fdockerimages-0D9488?style=for-the-badge)](https://github.com/dockerimages)
-[![Demos](https://img.shields.io/badge/Demos-awesome--os.github.io%2Fdemos-2EA043?style=for-the-badge)](https://awesome-os.github.io/demos/)
 
 ---
 
-## 3-Organization Sovereign Architecture
+## Native Capabilities Architecture
 
-AwesomeOs cleanly separates OS releases, universal runtime/language, and legacy Docker/OCI containers across three sister organizations:
+Awesome-OS distributes every OS component — kernels, bootloaders, buildchains, display stacks, and system runtimes — as **Native Capabilities**. Each capability is self-describing, cryptographically verifiable, and deterministically versioned with zero mutable registry drift.
 
-| Organization | Role | Flagship Repositories |
-| :--- | :--- | :--- |
-| [**`github.com/awesome-os`**](https://github.com/awesome-os) | **Sovereign Container-Native OS & Releases** — Declarative OS release manifests, `Sectium` display, `awesome-oci` CAS (`cas-00..ff`), `win-omarchy`, diskless `cas-netboot`, `github-runner`, `github-hooks`, and standalone AI hubs. | [`awesome-os`](https://github.com/awesome-os/awesome-os) · [`awesome-oci`](https://github.com/awesome-os/awesome-oci) · [`win-omarchy`](https://github.com/awesome-os/win-omarchy) · [`cas-netboot`](https://github.com/awesome-os/cas-netboot) · [`rolling-base`](https://github.com/awesome-os/rolling-base) · [`github-runner`](https://github.com/awesome-os/github-runner) · [`github-hooks`](https://github.com/awesome-os/github-hooks) |
-| [**`github.com/stealify`**](https://github.com/stealify) | **Universal Runtime, Language & Build Engine** — `B8G_ARENA_V1` / VirtIO MMIO v2 ABI, `lo` loader, 18-scheme unified import specifier protocol, C11 tagged templates (`c-template`), `BlastTriplet` SemVer, and split-sidecar `b8g-build`. | [**`stealify/stealify`**](https://github.com/stealify/stealify) *(Runtime)* · [**`stealify/lang`**](https://github.com/stealify/lang) *(Language & Frontend)* · [**`stealify/b8g`**](https://github.com/stealify/b8g) *(Split-Sidecar Build & ABI Engine)* |
-| [**`github.com/dockerimages`**](https://github.com/dockerimages) | **Legacy Docker / OCI Container Factory** — Keeps `awesome-os/*` and `stealify/*` 100% Dockerfile-free while providing drop-in `ghcr.io/dockerimages/*` build & runner containers for GitHub Actions, Docker, Podman, and AwesomeOs microVMs. | [**`dockerimages/awesome-os`**](https://github.com/dockerimages/awesome-os) *(CI & Build Containers)* · [**`dockerimages/stealify`**](https://github.com/dockerimages/stealify) *(Stealify Runtime + Lang Container)* |
+### SemVer-Triplet (`0.0.0-t<abi8>.<sig8>.<impl8>.0`)
+
+Every Native Capability release is identified by a deterministic **SemVer-Triplet**:
+
+```text
+0.0.0-t<abi8>.<sig8>.<impl8>.0
+```
+
+| Segment | Meaning |
+| :--- | :--- |
+| `<abi8>` | 8-hex-character hash of the binary / ABI contract surface. |
+| `<sig8>` | 8-hex-character hash of the exported capability interface & type signature. |
+| `<impl8>` | 8-hex-character hash of the implementation & prebuilt artifact payload. |
+
+Because the version string is derived directly from content hashes, capability manifests (`manifest.json`, `prebuilt/manifest`) stay automatically synchronized across CI and release pipelines.
+
+### OCI-CAS Distribution (`awesome-oci`)
+
+Prebuilt Native Capability artifacts are packed into **OCI-CAS** (Content-Addressed Storage) OCI 1.1 manifests and layers (`dist/oci-image-manifest.json`, `dist/*.oci.json`, `dist/SHA256SUMS.txt`). Any host, microVM, or diskless netboot node can stream, deduplicate, and SHA-256 verify exact capability layers directly from GitHub Releases or `awesome-os/awesome-oci`.
+
+### Multi-Arch Optimization Tiers (`-O3` + Legacy + Embedded)
+
+All Native Capabilities target three explicit architecture tiers via `awesome-os/buildchain` and org-wide CI workflows:
+
+| Tier | Targets | Compiler Profile | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Legacy** | `x86_64` | `-O2 -march=x86-64` | Maximum baseline compatibility across older x86-64 hardware & VMs. |
+| **Performance (`-O3`)** | `x86_64_v3`, `x86_64_v4`, `znver4` | `-O3 -march=<target>` | AVX2 / AVX-512 / Zen 4 vectorized native throughput for modern workstations & servers. |
+| **Embedded** | `aarch64`, `riscv64`, `wasm32-wasi` | `-O3` / `-Os` cross-targets | Edge SBCs, ARM64 servers, RISC-V boards, and sandboxed WASI runtimes. |
+
+---
+
+## Org-Wide Reusable Workflows (`awesome-os/.github`)
+
+Every capability repository can consume the shared GitHub Actions backbone directly:
+
+- **`awesome-os/.github/.github/workflows/capability-ci.yml`** — Cross-platform Node 24 capability verification and optional multi-arch native build matrix (`legacy`, `-O3`, and `embedded` tiers).
+- **`awesome-os/.github/.github/workflows/capability-triplet-release.yml`** — Packs OCI-CAS layers via `build-prebuilt.mts --pack`, auto-commits SemVer-Triplet manifest sync with `[skip ci]`, and publishes a verified GitHub Release.
+- **`awesome-os/.github/.github/workflows/capability-upstream-sync.yml`** — Scheduled or manual upstream capability update checks, rebuilds, and verification.
 
 ---
 
 ## Core `awesome-os` Repositories
 
-### OS, Boot, Runtime & Distribution
 | Repository | Scope |
 | :--- | :--- |
-| [**`awesome-os/awesome-os`**](https://github.com/awesome-os/awesome-os) | Declarative AwesomeOs release build hub, kernel configs (`os/kernel/`), Limine/iPXE/UEFI boot profiles, and compatibility projectors (`os/projectors/dpkg/`). |
-| [**`awesome-os/win-omarchy`**](https://github.com/awesome-os/win-omarchy) | 1-click Windows 11 Edition (`523 KB` native bundle, `lo-win64.exe --bus` VirtIO MMIO v2 + native Win32 Sectium display). |
-| [**`awesome-os/cas-netboot`**](https://github.com/awesome-os/cas-netboot) | Diskless RAM netboot (`0.587 s` pull & SHA-256 verify directly from `awesome-os/awesome-oci`). |
-| [**`awesome-os/rolling-base`**](https://github.com/awesome-os/rolling-base) | Pure `BlastTriplet` rolling base + 10-registry Top-10 index projectors (`0.0.0-<inc>+<triplet>` for `npm`, `cargo`, `pypi`, `go`, `apt`, `pacman`, `vcpkg`, `winget`, `composer`, `gem`). |
-| [**`awesome-os/awesome-oci`**](https://github.com/awesome-os/awesome-oci) | Planetary `cas-00..ff` content-addressed OCI 1.1 registry backing all 18 import specifier schemes. |
+| [**`awesome-os/.github`**](https://github.com/awesome-os/.github) | Org-wide reusable capability CI, SemVer-Triplet release, and upstream sync workflows. |
+| [**`awesome-os/buildchain`**](https://github.com/awesome-os/buildchain) | Native capability toolchain, Clang cross-compiler driver, SemVer-Triplet calculator, and OCI-CAS packer. |
+| [**`awesome-os/kernel-linux`**](https://github.com/awesome-os/kernel-linux) | Verified Linux EFISTUB kernel capability & OCI-CAS distribution. |
+| [**`awesome-os/ttfx-bootloader`**](https://github.com/awesome-os/ttfx-bootloader) | Zero-bloat UEFI / bootloader capability. |
+| [**`awesome-os/awesome-oci`**](https://github.com/awesome-os/awesome-oci) | Planetary `cas-00..ff` content-addressed OCI 1.1 capability store. |
+| [**`awesome-os/cas-netboot`**](https://github.com/awesome-os/cas-netboot) | Diskless RAM netboot pulling & SHA-256 verifying capabilities directly from OCI-CAS. |
 
-### CI, Security, AI & Ecosystem Hubs
-| Repository | Scope |
-| :--- | :--- |
-| [**`awesome-os/github-hooks`**](https://github.com/awesome-os/github-hooks) | Org-wide GitHub push whitelist & local-forge `post-receive` mirror (`GIT_LFS_SKIP_PUSH=1` — text pointers only on GitHub, binary assets in sovereign LFS). |
-| [**`awesome-os/github-runner`**](https://github.com/awesome-os/github-runner) | Zero-checkout, stream-linked GitHub Actions runner wired to `github-hooks` and `ghcr.io/dockerimages/*`. |
-| [**`awesome-os/ai-colibri`**](https://github.com/awesome-os/ai-colibri) · [**`ai-llama-cpp`**](https://github.com/awesome-os/ai-llama-cpp) · [**`ai-vllm`**](https://github.com/awesome-os/ai-vllm) | Standalone sovereign AI add-on repos (model weights stored exclusively in LFS/OCI). |
-| [**`awesome-os/chromium-baseline`**](https://github.com/awesome-os/chromium-baseline) | Unified shared `libv8_monolith` (`dup_v8 = 0 B`), Blink, Skia, Dawn, and `Sectium Browser`. |
-| [**`awesome-os/devtools`**](https://github.com/awesome-os/devtools) · [**`demos`**](https://github.com/awesome-os/demos) · [**`installer`**](https://github.com/awesome-os/installer) · [**`deployment`**](https://github.com/awesome-os/deployment) | Cross-tab Sectium DevTools, interactive Web Component demos, Web OOBE installer, and edge deployment manifests. |
+## Sister Organizations & Portals
 
----
-
-## Live Portals (`https://awesome-os.github.io/*`)
-
-- **Root Portal:** [https://awesome-os.github.io/](https://awesome-os.github.io/)
-- **Interactive Architecture Demos:** [https://awesome-os.github.io/demos/](https://awesome-os.github.io/demos/)
-- **Web OOBE Installer:** [https://awesome-os.github.io/installer/](https://awesome-os.github.io/installer/)
-- **B8G Runtime Portal:** [https://awesome-os.github.io/b8g.app/](https://awesome-os.github.io/b8g.app/)
+- **Sister Organizations:** [`github.com/stealify`](https://github.com/stealify) *(Runtime, Language & `b8g` Build Engine)* · [`github.com/dockerimages`](https://github.com/dockerimages) *(Legacy OCI Build & Runner Containers)*
+- **Live Portals:** [awesome-os.github.io](https://awesome-os.github.io/) · [Demos](https://awesome-os.github.io/demos/) · [Web OOBE Installer](https://awesome-os.github.io/installer/)

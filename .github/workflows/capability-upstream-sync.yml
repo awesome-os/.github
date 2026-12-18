@@ -1,0 +1,84 @@
+name: Capability Upstream Sync
+
+on:
+  workflow_call:
+    inputs:
+      sync_script:
+        description: "Path to the capability upstream sync script (e.g. scripts/sync-upstream.mts)"
+        required: false
+        type: string
+        default: "scripts/sync-upstream.mts"
+      upstream_url:
+        description: "Optional upstream source URL or release feed to check"
+        required: false
+        type: string
+        default: ""
+      upstream_ref:
+        description: "Optional upstream branch, tag, or channel to track"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Run upstream check without committing manifest updates"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  upstream-sync:
+    name: Check & Sync Upstream Capability Updates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout capability repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout awesome-os/buildchain
+        uses: actions/checkout@v4
+        with:
+          repository: awesome-os/buildchain
+          path: .buildchain
+
+      - name: Setup Node.js 24 (Native TS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run Upstream Capability Update Check
+        id: sync
+        env:
+          AWESOME_UPSTREAM_URL: ${{ inputs.upstream_url }}
+          AWESOME_UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          AWESOME_SYNC_DRY_RUN: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          if [ -f "${{ inputs.sync_script }}" ]; then
+            node "${{ inputs.sync_script }}"
+          else
+            echo "No custom sync script found at ${{ inputs.sync_script }}; verifying manifest & SemVer-Triplet state."
+            npm run build:prebuilt
+          fi
+
+      - name: Rebuild Prebuilt SemVer-Triplet & Verify Tests
+        run: |
+          npm run build:prebuilt
+          npm test
+
+      - name: Commit Upstream Capability Sync
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          git config user.name "awesome-os-bot"
+          git config user.email "bot@awesome-os.dev"
+          if ! git diff --quiet; then
+            git add -A
+            git commit -m "chore(upstream): sync capability manifest & SemVer-Triplet [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "Capability is already up to date with upstream."
+          fi

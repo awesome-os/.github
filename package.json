@@ -1,0 +1,11 @@
+{
+  "name": "@awesome-os/dot-github",
+  "version": "0.0.0-t00000000.00000000.00000000.0",
+  "private": true,
+  "type": "module",
+  "description": "Awesome-OS organization-wide reusable capability workflows, profile, and community health files.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test tests/workflows.test.mts"
+  }
+}
