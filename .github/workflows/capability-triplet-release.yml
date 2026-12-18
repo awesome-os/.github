@@ -16,6 +16,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   triplet-release:
@@ -75,6 +77,12 @@ jobs:
             git commit -m "chore(manifest): sync SemVer-Triplet ${{ steps.prebuilt.outputs.version }} [skip ci]"
             git push origin HEAD:main
           fi
+
+      - name: Attest SLSA Build Provenance
+        uses: actions/attest-build-provenance@v2
+        continue-on-error: true
+        with:
+          subject-path: 'dist/*'
 
       - name: Publish Verified GitHub Release
         env:

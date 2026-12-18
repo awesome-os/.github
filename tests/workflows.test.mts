@@ -46,6 +46,9 @@ describe("Awesome-OS Org-Wide Reusable Capability Workflows", () => {
     assert.ok(content.includes("SemVer-Triplet"), "must reference SemVer-Triplet");
     assert.ok(content.includes("0.0.0-t<abi8>.<sig8>.<impl8>.0"), "must reference SemVer-Triplet format");
     assert.ok(content.includes("[skip ci]"), "must auto-commit with [skip ci]");
+    assert.match(content, /\bid-token:\s*write\b/, "must grant id-token: write for OIDC provenance");
+    assert.match(content, /\battestations:\s*write\b/, "must grant attestations: write for SLSA provenance");
+    assert.ok(content.includes("attest-build-provenance"), "must attest SLSA Build Provenance");
     assert.ok(content.includes("gh release create"), "must publish GitHub Release");
   });
 
