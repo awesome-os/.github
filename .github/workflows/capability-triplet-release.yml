@@ -41,15 +41,28 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Init Step Timing Summary
+        shell: bash
+        run: |
+          {
+            echo "### Step Timings — Triplet Release (${{ inputs.repo_slug || github.repository }})"
+            echo "| Step | Duration | Status |"
+            echo "| :--- | ---: | :--- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Compute SemVer-Triplet (0.0.0-t<abi8>.<sig8>.<impl8>.0) & Pack OCI Layers
         id: prebuilt
         shell: bash
         run: |
+          T0=$(node -e 'console.log(Date.now())')
           if [ -f "scripts/build-prebuilt.mts" ]; then
             OUT=$(node scripts/build-prebuilt.mts --pack)
           else
             OUT=$(node .buildchain/buildchain/toolchain/cli.mts prebuilt --pack)
           fi
+          MS=$(( $(node -e 'console.log(Date.now())') - T0 ))
+          echo "[timing] prebuilt:pack -> ${MS} ms"
+          echo "| \`prebuilt:pack\` | ${MS} ms | PASS |" >> "$GITHUB_STEP_SUMMARY"
           echo "$OUT"
           TAG=$(node -e "console.log(JSON.parse(process.argv[1]).tag)" "$OUT")
           VER=$(node -e "console.log(JSON.parse(process.argv[1]).version)" "$OUT")
@@ -59,7 +72,20 @@ jobs:
           echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Verify Capability Tests
-        run: npm test
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const label = "npm test";
+            const t0 = performance.now();
+            const r = spawnSync("npm", ["test"], { stdio: "inherit", shell: process.platform === "win32" });
+            const ms = Math.round(performance.now() - t0);
+            const status = r.status === 0 ? "PASS" : `FAIL (exit ${r.status})`;
+            console.log(`[timing] ${label} -> ${ms} ms (${(ms / 1000).toFixed(2)} s) [${status}]`);
+            if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| \`${label}\` | ${ms} ms (${(ms / 1000).toFixed(2)} s) | ${status} |\n`);
+            process.exit(r.status ?? 1);
+          '
 
       - name: Auto-Commit SemVer-Triplet Manifest Sync
         shell: bash
@@ -91,6 +117,7 @@ jobs:
           EXTRA_ASSETS: ${{ inputs.extra_assets }}
         shell: bash
         run: |
+          T0=$(node -e 'console.log(Date.now())')
           TAG="${{ steps.prebuilt.outputs.tag }}"
           VER="${{ steps.prebuilt.outputs.version }}"
           SHA="${{ steps.prebuilt.outputs.sha256 }}"
@@ -116,3 +143,6 @@ jobs:
               --title "$REPO_SLUG $TAG" \
               --notes "Verified Awesome-OS Native Capability SemVer-Triplet OCI-CAS release (\`$VER\`, SHA-256 \`$SHA\`)."
           fi
+          MS=$(( $(node -e 'console.log(Date.now())') - T0 ))
+          echo "[timing] publish-release -> ${MS} ms"
+          echo "| \`publish-release\` | ${MS} ms | PASS |" >> "$GITHUB_STEP_SUMMARY"
