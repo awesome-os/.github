@@ -41,11 +41,46 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Init Step Timing Summary
+        shell: bash
+        run: |
+          {
+            echo "### Step Timings — Verify (${{ matrix.os }})"
+            echo "| Step | Duration | Status |"
+            echo "| :--- | ---: | :--- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build Prebuilt SemVer-Triplet Artifacts
-        run: npm run build:prebuilt
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const label = "build:prebuilt";
+            const t0 = performance.now();
+            const r = spawnSync("npm", ["run", "build:prebuilt"], { stdio: "inherit", shell: process.platform === "win32" });
+            const ms = Math.round(performance.now() - t0);
+            const status = r.status === 0 ? "PASS" : `FAIL (exit ${r.status})`;
+            console.log(`[timing] ${label} -> ${ms} ms (${(ms / 1000).toFixed(2)} s) [${status}]`);
+            if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| \`${label}\` | ${ms} ms (${(ms / 1000).toFixed(2)} s) | ${status} |\n`);
+            process.exit(r.status ?? 1);
+          '
 
       - name: Run Capability Tests
-        run: npm test
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const label = "npm test";
+            const t0 = performance.now();
+            const r = spawnSync("npm", ["test"], { stdio: "inherit", shell: process.platform === "win32" });
+            const ms = Math.round(performance.now() - t0);
+            const status = r.status === 0 ? "PASS" : `FAIL (exit ${r.status})`;
+            console.log(`[timing] ${label} -> ${ms} ms (${(ms / 1000).toFixed(2)} s) [${status}]`);
+            if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| \`${label}\` | ${ms} ms (${(ms / 1000).toFixed(2)} s) | ${status} |\n`);
+            process.exit(r.status ?? 1);
+          '
 
   native-build:
     name: Native Build (${{ matrix.arch }})
@@ -69,6 +104,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+
+      - name: Init Step Timing Summary
+        shell: bash
+        run: |
+          {
+            echo "### Step Timings — Native Build (${{ matrix.arch }})"
+            echo "| Step | Duration | Status |"
+            echo "| :--- | ---: | :--- |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Resolve Multi-Arch Optimization Tier Flags
         id: tier
@@ -118,11 +162,37 @@ jobs:
           AWESOME_TARGET_ARCH: ${{ matrix.arch }}
           AWESOME_ARCH_TIER: ${{ steps.tier.outputs.tier }}
           AWESOME_OPT_FLAGS: ${{ steps.tier.outputs.opt_flags }}
-        run: npm run build:prebuilt
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const label = `build:prebuilt (${process.env.AWESOME_TARGET_ARCH})`;
+            const t0 = performance.now();
+            const r = spawnSync("npm", ["run", "build:prebuilt"], { stdio: "inherit", shell: process.platform === "win32" });
+            const ms = Math.round(performance.now() - t0);
+            const status = r.status === 0 ? "PASS" : `FAIL (exit ${r.status})`;
+            console.log(`[timing] ${label} -> ${ms} ms (${(ms / 1000).toFixed(2)} s) [${status}]`);
+            if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| \`${label}\` | ${ms} ms (${(ms / 1000).toFixed(2)} s) | ${status} |\n`);
+            process.exit(r.status ?? 1);
+          '
 
       - name: Verify Capability Tests for ${{ matrix.arch }}
         env:
           AWESOME_TARGET_ARCH: ${{ matrix.arch }}
           AWESOME_ARCH_TIER: ${{ steps.tier.outputs.tier }}
           AWESOME_OPT_FLAGS: ${{ steps.tier.outputs.opt_flags }}
-        run: npm test
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const label = `npm test (${process.env.AWESOME_TARGET_ARCH})`;
+            const t0 = performance.now();
+            const r = spawnSync("npm", ["test"], { stdio: "inherit", shell: process.platform === "win32" });
+            const ms = Math.round(performance.now() - t0);
+            const status = r.status === 0 ? "PASS" : `FAIL (exit ${r.status})`;
+            console.log(`[timing] ${label} -> ${ms} ms (${(ms / 1000).toFixed(2)} s) [${status}]`);
+            if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| \`${label}\` | ${ms} ms (${(ms / 1000).toFixed(2)} s) | ${status} |\n`);
+            process.exit(r.status ?? 1);
+          '
